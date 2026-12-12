@@ -28,8 +28,12 @@
   });
 
   // Highlight the current page
-  var page = decodeURIComponent(location.pathname.split('/').pop()) || 'index.html';
+  // Links are clean URLs like "/About"; the address bar may show "/About", "/About.html" or "/"
+  function clean(path) {
+    return decodeURIComponent(path).replace(/\.html$/, '').replace(/\/index$/, '/').replace(/(.)\/$/, '$1');
+  }
+  var page = clean(location.pathname);
   nav.querySelectorAll('.abi-nav__menu a').forEach(function (a) {
-    if (decodeURIComponent(a.getAttribute('href')) === page) a.setAttribute('aria-current', 'page');
+    if (clean(a.getAttribute('href')) === page) a.setAttribute('aria-current', 'page');
   });
 })();
