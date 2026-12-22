@@ -37,3 +37,21 @@
     if (clean(a.getAttribute('href')) === page) a.setAttribute('aria-current', 'page');
   });
 })();
+
+// Click-to-load Google map: nothing loads from Google (and no Google cookies are set)
+// until the visitor clicks "Show map".
+(function () {
+  document.querySelectorAll('.abi-map-consent').forEach(function (box) {
+    box.querySelector('.abi-map-consent__load').addEventListener('click', function () {
+      var frame = document.createElement('iframe');
+      frame.className = 'YMEQtf';
+      frame.src = box.getAttribute('data-map-src');
+      frame.title = box.getAttribute('data-map-label');
+      frame.setAttribute('aria-label', box.getAttribute('data-map-label'));
+      frame.setAttribute('frameborder', '0');
+      frame.setAttribute('allowfullscreen', '');
+      frame.style.cssText = 'position:absolute;inset:0;';
+      box.replaceWith(frame);
+    });
+  });
+})();
