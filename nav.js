@@ -9,21 +9,43 @@
     burger.setAttribute('aria-expanded', open);
   });
 
-  nav.querySelectorAll('.abi-nav__sub-toggle').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      var open = btn.parentElement.classList.toggle('is-open');
+  function closeMenu() {
+    nav.classList.remove('is-open');
+    burger.setAttribute('aria-expanded', false);
+  }
+
+  nav.querySelectorAll('.abi-nav__has-sub').forEach(function (item) {
+    var btn = item.querySelector('.abi-nav__sub-toggle');
+    function setOpen(open) {
+      item.classList.toggle('is-open', open);
       btn.setAttribute('aria-expanded', open);
+    }
+    btn.addEventListener('click', function () {
+      item.classList.remove('is-dismissed');
+      setOpen(!item.classList.contains('is-open'));
+    });
+    // Escape closes the dropdown, whether it was opened by keyboard or by hovering
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      if (item.querySelector('.abi-nav__sub').contains(document.activeElement)) btn.focus();
+      setOpen(false);
+      item.classList.add('is-dismissed');
+    });
+    item.addEventListener('mouseleave', function () { item.classList.remove('is-dismissed'); });
+    // Close when keyboard focus moves on
+    item.addEventListener('focusout', function (e) {
+      if (e.relatedTarget && !item.contains(e.relatedTarget)) setOpen(false);
     });
   });
 
   // Close the menu when clicking outside it or pressing Escape
   document.addEventListener('click', function (e) {
-    if (!nav.contains(e.target)) nav.classList.remove('is-open');
+    if (!nav.contains(e.target)) closeMenu();
   });
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') {
-      nav.classList.remove('is-open');
-      burger.setAttribute('aria-expanded', false);
+    if (e.key === 'Escape' && nav.classList.contains('is-open')) {
+      closeMenu();
+      burger.focus();
     }
   });
 
@@ -52,6 +74,7 @@
       frame.setAttribute('allowfullscreen', '');
       frame.style.cssText = 'position:absolute;inset:0;';
       box.replaceWith(frame);
+      frame.focus(); // keep keyboard users in place, since the button is gone
     });
   });
 })();
